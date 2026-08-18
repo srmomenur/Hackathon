@@ -1,0 +1,274 @@
+<title>HeatPumps4Pools — AI Concierge Roadmap</title>
+<style>
+:root{
+  --bg:#eaf2f8; --surface:#ffffff; --surface-2:#f5f9fc;
+  --ink:#0a2540; --ink-soft:#42627c; --ink-faint:#7690a6;
+  --line:#d6e5ef; --line-soft:#e6f0f6;
+  --accent:#0284c7; --accent-2:#0ea5e9;
+  --green:#15803d; --green-bg:#e4f6ea;
+  --amber:#b45309; --amber-bg:#fdf0dd;
+  --plan:#3f6f96; --plan-bg:#e7f0f7;
+  --star:#b8860b;
+  --shadow:0 1px 2px rgba(10,37,64,.06), 0 8px 24px rgba(10,37,64,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#061523; --surface:#0d263f; --surface-2:#0a1f34;
+    --ink:#eaf4fb; --ink-soft:#a4bdd0; --ink-faint:#6f8aa0;
+    --line:rgba(150,199,235,.15); --line-soft:rgba(150,199,235,.09);
+    --accent:#38bdf8; --accent-2:#22d3ee;
+    --green:#4ade80; --green-bg:rgba(34,197,94,.14);
+    --amber:#fbbf24; --amber-bg:rgba(245,158,11,.15);
+    --plan:#8fb8d8; --plan-bg:rgba(56,189,248,.12);
+    --star:#fbbf24;
+    --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 30px rgba(0,0,0,.28);
+  }
+}
+:root[data-theme="light"]{
+  --bg:#eaf2f8; --surface:#ffffff; --surface-2:#f5f9fc;
+  --ink:#0a2540; --ink-soft:#42627c; --ink-faint:#7690a6;
+  --line:#d6e5ef; --line-soft:#e6f0f6;
+  --accent:#0284c7; --accent-2:#0ea5e9;
+  --green:#15803d; --green-bg:#e4f6ea; --amber:#b45309; --amber-bg:#fdf0dd;
+  --plan:#3f6f96; --plan-bg:#e7f0f7; --star:#b8860b;
+  --shadow:0 1px 2px rgba(10,37,64,.06), 0 8px 24px rgba(10,37,64,.05);
+}
+:root[data-theme="dark"]{
+  --bg:#061523; --surface:#0d263f; --surface-2:#0a1f34;
+  --ink:#eaf4fb; --ink-soft:#a4bdd0; --ink-faint:#6f8aa0;
+  --line:rgba(150,199,235,.15); --line-soft:rgba(150,199,235,.09);
+  --accent:#38bdf8; --accent-2:#22d3ee;
+  --green:#4ade80; --green-bg:rgba(34,197,94,.14); --amber:#fbbf24; --amber-bg:rgba(245,158,11,.15);
+  --plan:#8fb8d8; --plan-bg:rgba(56,189,248,.12); --star:#fbbf24;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 12px 30px rgba(0,0,0,.28);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  line-height:1.5; -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace}
+.wrap{max-width:1120px; margin:0 auto; padding:clamp(28px,5vw,64px) clamp(18px,4vw,40px) 80px}
+
+/* header */
+.eyebrow{font-size:.72rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--accent); margin:0 0 14px}
+h1{font-size:clamp(1.9rem,4.6vw,3rem); line-height:1.04; letter-spacing:-.02em; margin:0; font-weight:800; text-wrap:balance}
+h1 em{font-style:normal; color:var(--accent)}
+.lede{max-width:60ch; color:var(--ink-soft); font-size:1.02rem; margin:18px 0 0}
+
+/* stat strip */
+.stats{display:flex; flex-wrap:wrap; gap:12px; margin:30px 0 8px}
+.stat{flex:1 1 150px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:16px 18px; box-shadow:var(--shadow)}
+.stat b{display:block; font-size:1.7rem; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
+.stat span{font-size:.8rem; color:var(--ink-soft)}
+.stat.live b{color:var(--green)} .stat.prog b{color:var(--amber)} .stat.plan b{color:var(--plan)}
+
+/* legend */
+.legend{display:flex; flex-wrap:wrap; gap:16px 22px; margin:22px 0 6px; font-size:.82rem; color:var(--ink-soft)}
+.legend span{display:inline-flex; align-items:center; gap:7px}
+.dot{width:9px; height:9px; border-radius:50%}
+.dot.live{background:var(--green)} .dot.prog{background:var(--amber)} .dot.plan{background:var(--plan)}
+.legend .star{color:var(--star); font-weight:700}
+
+/* section */
+.section{margin-top:52px}
+.sec-head{display:flex; align-items:baseline; gap:14px; padding-bottom:14px; border-bottom:2px solid var(--line); margin-bottom:8px}
+.sec-num{font-size:.8rem; font-weight:700; color:var(--accent); letter-spacing:.05em}
+.sec-head h2{font-size:clamp(1.15rem,2.4vw,1.5rem); margin:0; letter-spacing:-.01em; font-weight:800}
+.sec-head .count{margin-left:auto; font-size:.78rem; color:var(--ink-faint); white-space:nowrap}
+.sec-note{color:var(--ink-soft); font-size:.92rem; margin:14px 0 22px; max-width:64ch}
+
+/* group */
+.group{margin-top:26px}
+.group-label{font-size:.74rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-faint); margin:0 0 12px}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(258px,1fr)); gap:12px}
+
+/* card */
+.card{
+  background:var(--surface); border:1px solid var(--line); border-radius:14px;
+  padding:15px 16px 16px; box-shadow:var(--shadow);
+  display:flex; flex-direction:column; gap:8px; position:relative;
+  transition:transform .16s ease, border-color .16s ease;
+}
+.card:hover{transform:translateY(-2px); border-color:color-mix(in srgb, var(--accent) 45%, var(--line))}
+.card-top{display:flex; align-items:center; gap:9px}
+.code{font-size:.7rem; font-weight:700; color:var(--accent); background:var(--surface-2); border:1px solid var(--line-soft); border-radius:6px; padding:2px 7px; letter-spacing:.03em}
+.pill{margin-left:auto; font-size:.66rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:3px 9px; border-radius:999px; white-space:nowrap}
+.pill.live{color:var(--green); background:var(--green-bg)}
+.pill.prog{color:var(--amber); background:var(--amber-bg)}
+.pill.plan{color:var(--plan); background:var(--plan-bg)}
+.card h3{margin:0; font-size:.98rem; font-weight:700; line-height:1.25; letter-spacing:-.01em}
+.card h3 .starmark{color:var(--star)}
+.card p{margin:0; font-size:.85rem; color:var(--ink-soft); line-height:1.45}
+
+footer{margin-top:64px; padding-top:22px; border-top:1px solid var(--line); color:var(--ink-faint); font-size:.82rem; display:flex; flex-wrap:wrap; gap:8px 18px; justify-content:space-between}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:560px){ .sec-head{flex-wrap:wrap} .sec-head .count{margin-left:0; flex-basis:100%} }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">HeatPumps4Pools · AI Concierge</p>
+    <h1>Enhancement <em>Roadmap</em></h1>
+    <p class="lede">Everything we've researched to take the chat &amp; voice concierge further — from what's already live, through the near-term widget upgrades, to the full Phase&nbsp;2 automation suite that turns it into a 24/7 sales, service &amp; retention engine.</p>
+    <div class="stats" id="stats"></div>
+    <div class="legend">
+      <span><i class="dot live"></i> Live now</span>
+      <span><i class="dot prog"></i> Building / needs a key</span>
+      <span><i class="dot plan"></i> Planned</span>
+      <span><i class="star">★</i> Priority pick</span>
+    </div>
+  </header>
+  <main id="board"></main>
+  <footer>
+    <span>HeatPumps4Pools AI Concierge — Phase 1 live, Phase 2 mapped.</span>
+    <span class="mono">roadmap · 2026-07</span>
+  </footer>
+</div>
+
+<script>
+const S = {live:"live", prog:"prog", plan:"plan"};
+const data = [
+  {
+    n:"01", title:"Channel intelligence — the chat & voice widget itself",
+    note:"Making the concierge smarter, faster and more capable across both channels. Two of these are already live in the demo; the rest reuse the same brain, tools and database we've already built.",
+    groups:[
+      {label:"Signature moves", items:[
+        {c:"A1", t:"Photo → model & fault ID", d:"Customer photographs the data-plate; vision reads the model and surfaces specs, price and compatible spares.", s:S.live},
+        {c:"A2", t:"Text the product link mid-call", d:"Melissa offers to text a link. Phone call: uses the known number. Web call: takes it and reads it back to confirm.", s:S.prog, star:true},
+        {c:"A3", t:"Cross-channel memory", d:"Chat today, call tomorrow — Melissa remembers the customer, their pool and the quote she gave.", s:S.live},
+        {c:"A4", t:"Instant branded PDF quote", d:"After sizing, generate a real PDF quote with logo, model, live price and running-cost estimate; email + download.", s:S.plan},
+        {c:"A5", t:"Weather-aware sizing advice", d:"Postcode → live local weather → “your pool would take ~3 days to reach 28°C with the 12kW.”", s:S.plan},
+      ]},
+      {label:"The widget becomes an app", items:[
+        {c:"A6", t:"Rich product cards", d:"Replies show image, price, stock badge and buttons instead of a plain text list.", s:S.plan},
+        {c:"A7", t:"In-chat sizing calculator", d:"Slider inputs for length / width / depth / season → instant volume and recommendation.", s:S.plan},
+        {c:"A8", t:"Side-by-side comparison", d:"“Neo vs SunSpring 12kW” rendered as a live comparison table.", s:S.plan},
+        {c:"A9", t:"Running-cost calculator", d:"Pool size + target temp + their tariff → £/day and a monthly chart.", s:S.plan},
+        {c:"A10", t:"Proactive engagement", d:"30s on a product page → gentle peek; exit-intent on cart → “not sure on size? ask me.”", s:S.plan},
+        {c:"A11", t:"Multilingual auto-detect", d:"Answers French / Spanish / Portuguese buyers in their language, logs in English for the owner.", s:S.plan},
+        {c:"B5", t:"Page-context awareness", d:"Widget knows which product the visitor is viewing and opens with a relevant line.", s:S.plan},
+        {c:"B6", t:"“Continue on your phone” QR", d:"Scan a QR in the widget → the same conversation continues on mobile.", s:S.plan},
+        {c:"B7", t:"Voice-note input in chat", d:"Hold-to-talk; speech is transcribed and answered — bridges the older, less type-first customer.", s:S.plan},
+      ]},
+      {label:"Voice becomes a real receptionist", items:[
+        {c:"A12", t:"Real UK phone number", d:"Client dials from their own mobile and Melissa answers — far more visceral than a web-call button.", s:S.plan, star:true},
+        {c:"A13", t:"Warm transfer with whisper", d:"Office hours: owner's mobile rings with a 10-second AI briefing before connect.", s:S.plan},
+        {c:"A14", t:"Dropped-call recovery", d:"Call cuts mid-booking → automatic SMS: “we got cut off — finish here, or I'll call back.”", s:S.plan},
+        {c:"A15", t:"Returning-caller recognition", d:"Inbound number matched to the profile — greeted by name, context already loaded.", s:S.plan},
+      ]},
+      {label:"A scary-good brain", items:[
+        {c:"A16", t:"Bundle composer", d:"“Best setup under £2,000 for an 8×4m pool” → assembles pump + cover + kit + install with one total.", s:S.plan},
+        {c:"A17", t:"Sentiment-aware escalation", d:"Frustration detected → tone softens, hot-lead priority, instant owner alert with transcript.", s:S.plan},
+        {c:"A18", t:"Self-learning knowledge loop", d:"Unanswered questions cluster daily → owner approves one-line answers → the knowledge base grows itself.", s:S.plan},
+        {c:"B1", t:"Proactive next-best-action greeting", d:"Returning visitor opens the widget and Melissa speaks first: “want me to confirm your Wednesday survey?”", s:S.plan},
+        {c:"B2", t:"Mid-flow rescue nudge", d:"Customer goes quiet mid-booking → after ~2 min: “want me to hold that slot while you think?”", s:S.plan},
+        {c:"B11", t:"Postcode intelligence", d:"One postcode → delivery coverage, region for sizing, and local weather in one lookup.", s:S.plan},
+        {c:"B12", t:"Human-approval learning loop", d:"When unsure: “I'll check with the team and message you here” → owner one-tap approves → answer joins the KB.", s:S.plan},
+      ]},
+      {label:"Owner tools & production reliability", items:[
+        {c:"B3", t:"Owner's daily AI digest", d:"8am summary: hot leads, bookings, and the week's most common objection — the client feels it working every morning.", s:S.plan, star:true},
+        {c:"B4", t:"Objection & demand analytics", d:"Cluster objections and interests across customers → monthly insight for content, stock and staffing.", s:S.plan},
+        {c:"B8", t:"Nightly self-testing", d:"Replays ~20 golden questions against the live agent every night and alerts on any drift. “Your AI tests itself while you sleep.”", s:S.plan, star:true},
+        {c:"B9", t:"AI call-QA scoring", d:"Every call transcript auto-scored for accuracy, tone, resolution and never-guess compliance.", s:S.plan},
+        {c:"B10", t:"Spend guard", d:"Daily AI cost tracking with a cap and alert — answers “what does it cost to run?” with a live number.", s:S.plan},
+      ]},
+    ]
+  },
+  {
+    n:"02", title:"Live systems connect",
+    note:"A 2-minute client task (read-only WooCommerce keys) unlocks the last things the concierge can't see today — turning honest fallbacks into real answers.",
+    groups:[
+      {label:"Unlocks with the client's WooCommerce keys", items:[
+        {c:"§6b", t:"Live stock counts", d:"Exact quantities per model and variation, not just in-stock yes/no.", s:S.plan, star:true},
+        {c:"§6b", t:"Order tracking (“where's my order?”)", d:"Customer gives order ID + verification → real live status. Kills the #1 support question.", s:S.plan, star:true},
+        {c:"§6b", t:"Instant catalog webhooks", d:"A price or stock change on the site updates the concierge within seconds — never stale.", s:S.plan},
+      ]},
+    ]
+  },
+  {
+    n:"03", title:"Phase 2 — business automation suite",
+    note:"23 researched automations that plug into the same foundation. This is where the concierge stops being a widget and becomes a 24/7 sales, service and retention engine — every one WordPress / WooCommerce-native.",
+    groups:[
+      {label:"Order lifecycle", items:[
+        {c:"1", t:"Instant order confirmation", d:"Email + SMS within seconds of an order — items, total, delivery ETA and “track it with Melissa.”", s:S.plan},
+        {c:"2", t:"Dispatch / on-the-way alert", d:"“Your Neo is on the way, 1–2 days” + heavy-pallet prep so deliveries don't fail.", s:S.plan},
+        {c:"3", t:"Order tracking via Melissa", d:"WISMO answered live on both channels once orders are connected.", s:S.plan},
+        {c:"4", t:"Proactive delay alerts", d:"Stuck order → automatic apology with a new ETA before the customer even asks.", s:S.plan},
+        {c:"5", t:"Delivery-day follow-up", d:"“All arrive OK?” + install tips + warranty registration (captures model & serial).", s:S.plan},
+      ]},
+      {label:"Revenue & retention", items:[
+        {c:"6", t:"Install follow-up sequence", d:"“Need a hand installing?” → one-click engineer booking. Upsells install on every unit.", s:S.plan},
+        {c:"7", t:"Review engine", d:"Happy customer → Google review link; unhappy → routed to support before a 1-star lands.", s:S.plan, star:true},
+        {c:"8", t:"Seasonal care campaigns", d:"Autumn: winterise + cover offer. Spring: pre-season check. Targeted by purchase history.", s:S.plan},
+        {c:"9", t:"Consumables replenishment", d:"Chemicals buyers get reminders sized to what they bought.", s:S.plan},
+        {c:"10", t:"Aging-unit upgrade offers", d:"Owners of 8+ year-old units get trade-in / upgrade campaigns.", s:S.plan},
+      ]},
+      {label:"The services side (their differentiator)", items:[
+        {c:"11", t:"Service booking lifecycle", d:"Confirmation → day-before reminder → “engineer on the way” → post-visit review ask. ~40% fewer no-shows.", s:S.plan},
+        {c:"12", t:"Annual service plans", d:"Sell a yearly health-check plan; auto-remind and renew. A pool-firm pilot hit 71% renewal vs 52%.", s:S.plan, star:true},
+        {c:"13", t:"Smart fault triage", d:"Error codes + manuals + photo model-ID → pre-filled ticket so the engineer arrives with the right part.", s:S.plan},
+        {c:"14", t:"Quote follow-up automation", d:"Sizing consult → auto PDF quote + 2-touch follow-up (“still comparing? we price match”).", s:S.plan},
+      ]},
+      {label:"Capture & credibility", items:[
+        {c:"15", t:"Abandoned-cart recovery", d:"“Still thinking about the Neo? Not sure on size? Ask Melissa.” — recovery paired with AI sizing.", s:S.plan},
+        {c:"16", t:"Public SLA promise", d:"“We reply in under 48h — tracked” badge, powered by real dashboard data.", s:S.plan},
+        {c:"17", t:"Review showcase automation", d:"New 5-star reviews auto-formatted into the site testimonials / social posts.", s:S.plan},
+        {c:"18", t:"Trade account automation", d:"Application processing, welcome sequence and reorder reminders for the trade portal.", s:S.plan},
+      ]},
+      {label:"Channel expansion", items:[
+        {c:"19", t:"WhatsApp channel", d:"Their own site says “WhatsApp — coming soon.” Deliver it: same Melissa brain, order updates land there too.", s:S.plan, star:true},
+        {c:"20", t:"Post-conversation transcript email", d:"“Here's what we discussed + the models Melissa recommended” — brings comparison-shoppers back.", s:S.plan},
+        {c:"21", t:"Outbound callback automation", d:"After-hours hot leads get a morning call queue with an AI-written briefing per lead.", s:S.plan},
+      ]},
+      {label:"Competitive edge & win-back", items:[
+        {c:"22", t:"Competitor offer monitoring", d:"Weekly scrape of rivals' prices & bundles → owner digest → approved counter-offers to the right customers.", s:S.plan},
+        {c:"23", t:"Past-customer check-in", d:"“We installed your Neo in March 2024 — how's it running?” Reactivates the dormant customer base.", s:S.plan, star:true},
+      ]},
+    ]
+  },
+];
+
+// ---- render ----
+const board = document.getElementById("board");
+let live=0, prog=0, plan=0;
+data.forEach(sec=>{
+  const secEl = document.createElement("section");
+  secEl.className = "section";
+  let count = 0;
+  const groupsHTML = sec.groups.map(g=>{
+    const cards = g.items.map(it=>{
+      count++;
+      if(it.s===S.live) live++; else if(it.s===S.prog) prog++; else plan++;
+      const label = it.s===S.live?"Live":it.s===S.prog?"Building":"Planned";
+      return `<article class="card">
+        <div class="card-top">
+          <span class="code mono">${it.c}</span>
+          <span class="pill ${it.s}">${label}</span>
+        </div>
+        <h3>${it.t}${it.star?' <span class="starmark">★</span>':''}</h3>
+        <p>${it.d}</p>
+      </article>`;
+    }).join("");
+    return `<div class="group"><p class="group-label">${g.label}</p><div class="grid">${cards}</div></div>`;
+  }).join("");
+  secEl.innerHTML = `
+    <div class="sec-head">
+      <span class="sec-num mono">${sec.n}</span>
+      <h2>${sec.title}</h2>
+      <span class="count">${count} ${count===1?'item':'items'}</span>
+    </div>
+    <p class="sec-note">${sec.note}</p>
+    ${groupsHTML}`;
+  board.appendChild(secEl);
+});
+
+document.getElementById("stats").innerHTML = `
+  <div class="stat"><b>${live+prog+plan}</b><span>total enhancements mapped</span></div>
+  <div class="stat live"><b>${live}</b><span>live in the demo now</span></div>
+  <div class="stat prog"><b>${prog}</b><span>building / one key away</span></div>
+  <div class="stat plan"><b>${plan}</b><span>researched &amp; ready to build</span></div>`;
+</script>

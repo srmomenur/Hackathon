@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>HeatPumps4Pools — Owner Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#06182b; --navy2:#0a2540; --card:#0d2c4d;
+  --aqua:#22d3ee; --aqua2:#0ea5e9; --amber:#fbbf24;
+  --text:#eaf4fb; --muted:#9db8cd; --line:rgba(148,197,233,.14);
+  --grad:linear-gradient(135deg,#22d3ee,#0ea5e9 55%,#2563eb);
+  --good:#34d399; --warn:#fbbf24; --bad:#f87171; --slate:#7c98b0;
+  --surface:linear-gradient(165deg,rgba(34,211,238,.05),rgba(13,44,77,.6));
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{font-family:'Inter',system-ui,sans-serif;background:
+  radial-gradient(900px 500px at 100% -5%,rgba(37,99,235,.16),transparent 60%),
+  radial-gradient(700px 420px at -5% 10%,rgba(34,211,238,.10),transparent 55%),var(--navy);
+  color:var(--text);line-height:1.55;min-height:100vh;font-size:14px}
+.num{font-family:'Sora',sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgba(148,197,233,.18);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---- header ---- */
+header{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:18px;
+  padding:14px 26px;background:rgba(6,24,43,.85);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-family:'Sora',sans-serif;font-weight:800;font-size:1.05rem;letter-spacing:-.01em}
+.brand img{height:28px;width:auto;display:block}
+.brand span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;font-family:'Inter';font-weight:500;font-size:.7rem;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--muted);margin-top:1px}
+.live{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--good);box-shadow:0 0 0 0 rgba(52,211,153,.6);
+  animation:pulse 2s infinite}
+.dot.off{background:var(--bad);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.55)}70%{box-shadow:0 0 0 7px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.backlink{font-size:.82rem;color:var(--muted);border:1px solid var(--line);padding:7px 14px;border-radius:99px;transition:.2s}
+.backlink:hover{border-color:var(--aqua);color:var(--aqua)}
+
+.wrap{max-width:1440px;margin:0 auto;padding:22px 26px 60px}
+
+/* ---- stat tiles ---- */
+.tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:22px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 17px;position:relative;overflow:hidden}
+.tile .lbl{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tile .val{font-size:2rem;font-weight:800;margin-top:4px;line-height:1}
+.tile .val.attn{color:var(--amber)}
+.tile svg.spark{position:absolute;right:0;bottom:0;width:62%;height:38px;opacity:.9}
+.tile .foot{font-size:.72rem;color:var(--muted);margin-top:8px}
+
+/* ---- console grid ---- */
+.console{display:grid;grid-template-columns:1.55fr 1fr;gap:16px;align-items:start}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.phead{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.phead h2{font-family:'Sora';font-size:.95rem;font-weight:700;letter-spacing:-.01em}
+.phead .count{font-size:.72rem;color:var(--muted);background:rgba(148,197,233,.1);padding:2px 9px;border-radius:99px}
+.phead .count.hot{color:var(--amber);background:rgba(251,191,36,.14)}
+
+/* pipeline funnel */
+.funnel{display:flex;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.stage{flex:1;min-width:96px}
+.stage .sname{font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:5px;white-space:nowrap}
+.stage .sbar{height:6px;border-radius:99px;background:rgba(148,197,233,.12);overflow:hidden}
+.stage .sbar i{display:block;height:100%;border-radius:99px;background:var(--grad)}
+.stage .scount{font-family:'Sora';font-weight:700;font-size:1.1rem;margin-top:5px}
+
+/* customer list */
+.clist{max-height:560px;overflow-y:auto}
+.crow{display:flex;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line);cursor:pointer;transition:.15s}
+.crow:hover{background:rgba(34,211,238,.05)}
+.crow.sel{background:rgba(34,211,238,.09);box-shadow:inset 3px 0 0 var(--aqua)}
+.avatar{width:38px;height:38px;flex:none;border-radius:11px;background:var(--grad);color:#03121f;
+  font-family:'Sora';font-weight:800;font-size:.95rem;display:grid;place-items:center}
+.cmain{flex:1;min-width:0}
+.crow .top{display:flex;align-items:center;gap:8px}
+.cname{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.csum{font-size:.82rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.chip{font-size:.66rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:2px 8px;border-radius:99px;
+  background:rgba(148,197,233,.12);color:var(--muted);white-space:nowrap}
+.chip.stg{background:rgba(34,211,238,.13);color:var(--aqua)}
+.chip.lead{background:rgba(52,211,153,.14);color:var(--good)}
+.chip.hot{background:rgba(248,113,113,.15);color:var(--bad)}
+.chip.book{background:rgba(251,191,36,.15);color:var(--amber)}
+.senti{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;color:var(--muted);white-space:nowrap}
+.sdot{width:8px;height:8px;border-radius:50%}
+.ch-ic{font-size:.9rem;opacity:.8}
+.cmeta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.ago{font-size:.7rem;color:var(--muted);white-space:nowrap}
+
+/* right stack */
+.rstack{display:flex;flex-direction:column;gap:16px}
+.feed{max-height:300px;overflow-y:auto;padding:6px 0}
+.frow{padding:9px 18px;border-bottom:1px solid rgba(148,197,233,.07);display:flex;gap:10px}
+.frow:last-child{border-bottom:0}
+.fbadge{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:.8rem;
+  background:rgba(148,197,233,.1)}
+.fbadge.user{background:rgba(34,211,238,.13)}
+.fbody{flex:1;min-width:0}
+.fmeta{font-size:.7rem;color:var(--muted);display:flex;gap:7px;margin-bottom:1px}
+.fmsg{font-size:.83rem;color:var(--text);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.fmsg.bot{color:var(--muted)}
+
+.esc{padding:13px 18px;border-bottom:1px solid var(--line)}
+.esc:last-child{border-bottom:0}
+.esc .q{font-weight:600;font-size:.88rem}
+.esc .r{font-size:.78rem;color:var(--amber);margin:3px 0 7px}
+.esc .foot{display:flex;align-items:center;gap:10px;font-size:.75rem;color:var(--muted)}
+.mh{margin-left:auto;font-size:.74rem;font-weight:600;color:var(--good);border:1px solid rgba(52,211,153,.3);
+  padding:5px 11px;border-radius:99px;cursor:pointer;transition:.15s}
+.mh:hover{background:rgba(52,211,153,.14)}
+.esc .voice-hint{font-size:.7rem;color:var(--muted);margin-top:8px}
+
+/* owner reply controls */
+.reply-row{display:flex;gap:8px;margin-top:10px}
+.reply-row input{flex:1;min-width:0;background:rgba(148,197,233,.06);border:1px solid var(--line);
+  border-radius:10px;padding:8px 11px;color:var(--text);font-size:.82rem;font-family:inherit}
+.reply-row input:focus{outline:none;border-color:var(--aqua)}
+.reply-row input::placeholder{color:var(--muted)}
+.reply-row button{flex:none;background:var(--grad);color:#03121f;font-weight:700;font-size:.78rem;
+  padding:8px 15px;border:none;border-radius:10px;cursor:pointer;transition:.15s}
+.reply-row button:hover{transform:translateY(-1px)}
+.reply-row button:disabled{opacity:.5;cursor:default;transform:none}
+.reply-status{font-size:.72rem;color:var(--good);margin-top:6px;min-height:14px}
+.reply-status.err{color:var(--bad)}
+
+/* drawer composer */
+.composer{display:flex;gap:10px;padding:14px 18px;border-top:1px solid var(--line);
+  background:rgba(6,24,43,.6);flex:none}
+.composer input{flex:1;min-width:0;background:rgba(148,197,233,.07);border:1px solid var(--line);
+  border-radius:99px;padding:10px 16px;color:var(--text);font-size:.86rem;font-family:inherit}
+.composer input:focus{outline:none;border-color:var(--aqua)}
+.composer input::placeholder{color:var(--muted)}
+.composer button{flex:none;background:var(--grad);color:#03121f;font-weight:700;padding:10px 20px;
+  border:none;border-radius:99px;cursor:pointer;font-size:.85rem;transition:.15s}
+.composer button:hover{transform:translateY(-1px)}
+.composer button:disabled{opacity:.5;cursor:default;transform:none}
+
+.bk{padding:12px 18px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center}
+.bk:last-child{border-bottom:0}
+.bk .ref{font-family:'Sora';font-weight:700;color:var(--aqua);font-size:.82rem}
+.bk .svc{font-size:.85rem}
+.bk .when{font-size:.75rem;color:var(--muted)}
+.bk .st{margin-left:auto;font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;padding:3px 9px;border-radius:99px;
+  background:rgba(251,191,36,.14);color:var(--amber)}
+
+.empty{padding:26px 18px;text-align:center;color:var(--muted);font-size:.85rem}
+
+/* ---- detail slide-over ---- */
+.scrim{position:fixed;inset:0;background:rgba(2,8,18,.55);opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:min(460px,94vw);z-index:60;
+  background:linear-gradient(180deg,#0b2138,#081a2e);border-left:1px solid var(--line);
+  box-shadow:-30px 0 80px rgba(2,10,20,.6);transform:translateX(100%);transition:.28s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column}
+.drawer.on{transform:translateX(0)}
+.dhead{padding:20px 22px;border-bottom:1px solid var(--line)}
+.dhead .top{display:flex;align-items:center;gap:12px}
+.dhead .big{width:46px;height:46px;border-radius:13px;background:var(--grad);color:#03121f;font-family:'Sora';
+  font-weight:800;font-size:1.2rem;display:grid;place-items:center}
+.dhead h3{font-family:'Sora';font-size:1.15rem;font-weight:700}
+.dhead .contact{font-size:.8rem;color:var(--muted);margin-top:2px}
+.dclose{margin-left:auto;width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:none;
+  color:var(--muted);font-size:1.1rem;cursor:pointer;transition:.15s}
+.dclose:hover{color:var(--text);border-color:var(--aqua)}
+.dtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.dbody{flex:1;overflow-y:auto;padding:18px 22px}
+.section{margin-bottom:20px}
+.section h4{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.brief-sum{font-size:.9rem;line-height:1.55}
+.kv{display:flex;gap:8px;font-size:.85rem;margin-bottom:5px}
+.kv b{color:var(--muted);font-weight:500;min-width:104px}
+.pill{display:inline-block;font-size:.76rem;padding:4px 10px;border-radius:99px;margin:0 5px 5px 0;
+  background:rgba(34,211,238,.1);color:var(--aqua)}
+.pill.obj{background:rgba(248,113,113,.12);color:var(--bad)}
+.pill.quote{background:rgba(52,211,153,.12);color:var(--good)}
+.nba{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.25);border-radius:12px;padding:12px 14px;
+  font-size:.86rem;color:#fde68a}
+.tript{display:flex;flex-direction:column;gap:9px}
+.tr{max-width:82%;padding:9px 13px;border-radius:14px;font-size:.85rem;line-height:1.45}
+.tr.user{align-self:flex-end;background:var(--grad);color:#04121e;border-bottom-right-radius:5px}
+.tr.assistant{align-self:flex-start;background:rgba(148,197,233,.1);border-bottom-left-radius:5px}
+.tr .tm{display:block;font-size:.64rem;opacity:.7;margin-top:4px}
+
+.loading{padding:60px 20px;text-align:center;color:var(--muted)}
+@media(max-width:1080px){.tiles{grid-template-columns:repeat(2,1fr)}.console{grid-template-columns:1fr}}
+
+/* ===== mobile ===== */
+@media(max-width:640px){
+  header{padding:12px 14px;gap:10px}
+  .brand{gap:8px;font-size:.92rem}
+  .brand img{height:22px}
+  .brand small{display:none}
+  .live #livetext{display:none}
+  .backlink{padding:6px 11px;font-size:.74rem}
+  .wrap{padding:16px 14px 40px}
+  .tiles{gap:10px;margin-bottom:16px}
+  .tile{padding:13px 14px;border-radius:13px}
+  .tile .val{font-size:1.55rem}
+  .tile svg.spark{width:52%;height:30px}
+  .panel{border-radius:14px}
+  .phead{padding:12px 14px}
+  .funnel{padding:12px 14px;gap:12px 16px}
+  .stage{min-width:72px}
+  .stage .scount{font-size:1rem}
+  .crow{padding:11px 14px;gap:10px}
+  .avatar{width:34px;height:34px;font-size:.85rem}
+  .dhead{padding:16px 16px}
+  .dbody{padding:16px}
+  .composer{padding:12px 14px}
+  .reply-row{flex-direction:column;align-items:stretch}
+  .reply-row button{width:100%}
+  .drawer{width:100vw}
+}
+@media(max-width:420px){
+  .backlink{padding:6px 10px}
+  .backlink span{display:none}
+}
+</style>
+</head>
+<body data-palette="#22d3ee,#0ea5e9,#2563eb,#34d399,#fbbf24">
+
+<header>
+  <div class="brand"><img src="./assets/hp4p-logo.png" alt="HeatPumps4Pools">
+    <div><span>Owner Console</span>
+    <small>AI Concierge · Live pipeline</small></div></div>
+  <div class="live"><span class="dot" id="livedot"></span><span id="livetext">Connecting…</span></div>
+  <a class="backlink" href="./index.html">↗<span> View site</span></a>
+</header>
+
+<div class="wrap">
+  <div class="tiles" id="tiles"></div>
+  <div class="console">
+    <div class="panel">
+      <div class="phead"><h2>Customer pipeline</h2><span class="count" id="cust-count">—</span></div>
+      <div class="funnel" id="funnel"></div>
+      <div class="clist" id="clist"><div class="loading">Waiting for live data…</div></div>
+    </div>
+    <div class="rstack">
+      <div class="panel">
+        <div class="phead"><h2>Live activity</h2><span class="count" id="feed-count">—</span></div>
+        <div class="feed" id="feed"></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h2>Needs attention</h2><span class="count hot" id="esc-count">0</span></div>
+        <div id="esclist"></div>
+      </div>
+      <div class="panel">
+        <div class="phead"><h2>Bookings</h2><span class="count" id="bk-count">0</span></div>
+        <div id="bklist"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer">
+  <div class="dhead" id="dhead"></div>
+  <div class="dbody" id="dbody"></div>
+  <div class="composer">
+    <input id="composerInput" placeholder="Message this customer's live chat…" maxlength="600">
+    <button id="composerSend">Send</button>
+  </div>
+</aside>
+
+<script type="module">
+import { ConvexClient } from "https://esm.sh/convex@1/browser";
+import { anyApi } from "https://esm.sh/convex@1/server";
+
+const CONVEX_URL = "https://wandering-coyote-358.convex.cloud";
+const $ = (id) => document.getElementById(id);
+
+const SENTI = {
+  positive:{c:"var(--good)",t:"Positive"}, neutral:{c:"var(--slate)",t:"Neutral"},
+  hesitant:{c:"var(--warn)",t:"Hesitant"}, frustrated:{c:"var(--bad)",t:"Frustrated"},
+};
+const STAGES = ["browsing","researching","comparing","ready_to_buy","support","post_sale"];
+const STAGE_LBL = {browsing:"Browsing",researching:"Researching",comparing:"Comparing",
+  ready_to_buy:"Ready to buy",support:"Support",post_sale:"Post-sale"};
+const esc = (s)=>String(s??"").replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const initials = (name)=>{const n=(name||"").trim();if(!n)return "?";
+  const p=n.split(/\s+/);return (p[0][0]+(p[1]?p[1][0]:"")).toUpperCase();};
+function ago(ts){const s=Math.max(0,(Date.now()-ts)/1000);
+  if(s<60)return "just now";const m=s/60;if(m<60)return Math.floor(m)+"m ago";
+  const h=m/60;if(h<24)return Math.floor(h)+"h ago";return Math.floor(h/24)+"d ago";}
+function timeOf(ts){return new Date(ts).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});}
+
+// 7-day sparkline: single sequential hue, area fill, emphasized endpoint.
+function sparkline(nums){
+  const w=150,h=38,pad=3,max=Math.max(1,...nums),n=nums.length;
+  const x=(i)=>pad+i*(w-2*pad)/(n-1);
+  const y=(v)=>h-pad-(v/max)*(h-2*pad);
+  const pts=nums.map((v,i)=>[x(i),y(v)]);
+  const line=pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");
+  const area=line+` L${w-pad} ${h-pad} L${pad} ${h-pad} Z`;
+  const last=pts[n-1];
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22d3ee" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#sg)"/>
+    <path d="${line}" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="2.6" fill="#22d3ee"/>
+  </svg>`;
+}
+
+let selected=null, current=null;
+
+function renderTiles(d){
+  const s=d.stats, sp=d.spark;
+  const cards=[
+    {lbl:"New leads · 24h",val:s.leads_24h,spark:sp.leads,foot:d.channel_split.chat+" chat · "+d.channel_split.voice+" voice"},
+    {lbl:"Hot leads",val:s.hot_leads,spark:sp.leads,foot:"buying intent flagged"},
+    {lbl:"Bookings",val:s.bookings,spark:sp.bookings,foot:"surveys & callbacks"},
+    {lbl:"Needs attention",val:s.open_escalations,spark:sp.conversations,foot:"escalated to you",attn:s.open_escalations>0},
+    {lbl:"Active customers",val:s.live_customers,spark:sp.conversations,foot:"seen in last 24h"},
+  ];
+  $("tiles").innerHTML=cards.map(c=>`<div class="tile">
+    <div class="lbl">${esc(c.lbl)}</div>
+    <div class="val num ${c.attn?"attn":""}">${c.val}</div>
+    <div class="foot">${esc(c.foot)}</div>
+    ${sparkline(c.spark)}
+  </div>`).join("");
+}
+
+function renderFunnel(customers){
+  const counts={};STAGES.forEach(s=>counts[s]=0);
+  customers.forEach(c=>{if(counts[c.stage]!==undefined)counts[c.stage]++;});
+  const max=Math.max(1,...Object.values(counts));
+  $("funnel").innerHTML=STAGES.map(s=>`<div class="stage">
+    <div class="sname">${STAGE_LBL[s]}</div>
+    <div class="sbar"><i style="width:${(counts[s]/max*100).toFixed(0)}%"></i></div>
+    <div class="scount num">${counts[s]}</div></div>`).join("");
+}
+
+function renderCustomers(customers){
+  $("cust-count").textContent=customers.length+" total";
+  if(!customers.length){$("clist").innerHTML='<div class="empty">No customers yet — start a chat on the site and watch them appear here live.</div>';return;}
+  $("clist").innerHTML=customers.map(c=>{
+    const sn=SENTI[c.sentiment]||SENTI.neutral;
+    const badges=[
+      c.is_hot?'<span class="chip hot">🔥 Hot</span>':(c.is_lead?'<span class="chip lead">Lead</span>':""),
+      c.has_booking?'<span class="chip book">Booked</span>':"",
+    ].join("");
+    return `<div class="crow ${selected===c.visitor_id?"sel":""}" data-id="${esc(c.visitor_id)}">
+      <div class="avatar">${esc(initials(c.name))}</div>
+      <div class="cmain">
+        <div class="top">
+          <span class="cname">${esc(c.name||"Anonymous visitor")}</span>
+          <span class="chip stg">${STAGE_LBL[c.stage]||c.stage}</span>
+          ${badges}
+        </div>
+        <div class="csum">${esc(c.summary||c.pool||"No summary yet")}</div>
+      </div>
+      <div class="cmeta">
+        <span class="ago">${ago(c.updated_at)}</span>
+        <span class="senti"><span class="sdot" style="background:${sn.c}"></span>${sn.t}
+          <span class="ch-ic">${c.last_channel==="voice"?"📞":"💬"}</span></span>
+      </div>
+    </div>`;
+  }).join("");
+  $("clist").querySelectorAll(".crow").forEach(el=>el.onclick=()=>openCustomer(el.dataset.id));
+}
+
+function renderFeed(feed){
+  $("feed-count").textContent=feed.length+" recent";
+  if(!feed.length){$("feed").innerHTML='<div class="empty">No messages yet.</div>';return;}
+  $("feed").innerHTML=feed.map(f=>{
+    const u=f.role==="user";
+    return `<div class="frow">
+      <div class="fbadge ${u?"user":""}">${f.channel==="voice"?"📞":(u?"👤":"💧")}</div>
+      <div class="fbody">
+        <div class="fmeta"><b>${esc(f.name||(u?"Visitor":"Melissa"))}</b><span>${ago(f.created_at)}</span></div>
+        <div class="fmsg ${u?"":"bot"}">${esc(f.message)}</div>
+      </div></div>`;
+  }).join("");
+}
+
+async function sendReply(sessionId, message, escalationId){
+  if(!sessionId || !message.trim()) return false;
+  await client.mutation(anyApi.dashboard.replyToCustomer,{
+    session_id: sessionId, message: message.trim(),
+    ...(escalationId?{escalation_id:escalationId}:{}),
+  });
+  return true;
+}
+
+function renderEscalations(list){
+  $("esc-count").textContent=list.length;
+  if(!list.length){$("esclist").innerHTML='<div class="empty">Nothing needs you right now. 🎉</div>';return;}
+  $("esclist").innerHTML=list.map(e=>`<div class="esc">
+    <div class="q">${esc(e.question)}</div>
+    <div class="r">${esc(e.reason)}</div>
+    <div class="foot">${e.channel==="voice"?"📞":"💬"} ${esc(e.customer_name||"Unknown")}
+      ${e.customer_phone?"· "+esc(e.customer_phone):""}
+      <span class="mh" data-esc="${e.id}">Mark handled</span></div>
+    <div class="reply-row">
+      <input type="text" placeholder="Reply to ${esc(e.customer_name||"this customer")}…" data-sid="${esc(e.visitor_id)}" data-esc="${e.id}" maxlength="600">
+      <button data-sid="${esc(e.visitor_id)}" data-esc="${e.id}">Send</button>
+    </div>
+    ${e.channel==="voice"?'<div class="voice-hint">Delivered only if their web chat is still open — phone calls can\'t receive this.</div>':""}
+    <div class="reply-status" data-status="${e.id}"></div>
+  </div>`).join("");
+  $("esclist").querySelectorAll(".mh").forEach(el=>el.onclick=async()=>{
+    el.textContent="…";
+    try{await client.mutation(anyApi.dashboard.markHandled,{id:el.dataset.esc});}catch(err){el.textContent="Retry";}
+  });
+  $("esclist").querySelectorAll(".reply-row button").forEach(btn=>{
+    const input=btn.previousElementSibling;
+    const fire=async()=>{
+      const val=input.value;
+      if(!val.trim())return;
+      const statusEl=btn.closest(".esc").querySelector(`[data-status="${btn.dataset.esc}"]`);
+      btn.disabled=true;input.disabled=true;statusEl.textContent="Sending…";statusEl.classList.remove("err");
+      try{
+        await sendReply(btn.dataset.sid, val, btn.dataset.esc);
+        statusEl.textContent="Sent ✓";
+      }catch(err){
+        statusEl.textContent="Failed to send — try again";statusEl.classList.add("err");
+        btn.disabled=false;input.disabled=false;
+      }
+    };
+    btn.onclick=fire;
+    input.onkeydown=(ev)=>{if(ev.key==="Enter")fire();};
+  });
+}
+
+function renderBookings(list){
+  $("bk-count").textContent=list.length;
+  if(!list.length){$("bklist").innerHTML='<div class="empty">No bookings yet.</div>';return;}
+  $("bklist").innerHTML=list.map(b=>`<div class="bk">
+    <div><div class="ref num">${esc(b.reference)}</div><div class="when">${esc(b.name)}</div></div>
+    <div><div class="svc">${esc(b.service)}</div>
+      <div class="when">${esc(b.preferred_date)} · ${esc(b.preferred_time)}</div></div>
+    <span class="st">${esc(b.status)}</span>
+  </div>`).join("");
+}
+
+async function openCustomer(id){
+  selected=id;
+  const c=(current?.customers||[]).find(x=>x.visitor_id===id);
+  if(!c)return;
+  document.querySelectorAll(".crow").forEach(el=>el.classList.toggle("sel",el.dataset.id===id));
+  const sn=SENTI[c.sentiment]||SENTI.neutral;
+  $("dhead").innerHTML=`<div class="top">
+      <div class="big">${esc(initials(c.name))}</div>
+      <div><h3>${esc(c.name||"Anonymous visitor")}</h3>
+        <div class="contact">${esc([c.phone,c.email].filter(Boolean).join(" · ")||"No contact details yet")}</div></div>
+      <button class="dclose" id="dclose">✕</button></div>
+    <div class="dtags">
+      <span class="chip stg">${STAGE_LBL[c.stage]||c.stage}</span>
+      <span class="senti"><span class="sdot" style="background:${sn.c}"></span>${sn.t}</span>
+      ${c.is_hot?'<span class="chip hot">🔥 Hot lead</span>':(c.is_lead?'<span class="chip lead">Lead</span>':"")}
+      ${c.has_booking?'<span class="chip book">Booked</span>':""}
+    </div>`;
+  $("dclose").onclick=closeDrawer;
+  const nba=c.next_best_action?`<div class="section"><h4>Suggested next step</h4><div class="nba">${esc(c.next_best_action)}</div></div>`:"";
+  const pool=c.pool?`<div class="kv"><b>Pool</b><span>${esc(c.pool)}</span></div>`:"";
+  const ints=c.interests.length?`<div class="section"><h4>Interested in</h4>${c.interests.map(i=>`<span class="pill">${esc(i)}</span>`).join("")}</div>`:"";
+  const objs=c.objections.length?`<div class="section"><h4>Objections</h4>${c.objections.map(i=>`<span class="pill obj">${esc(i)}</span>`).join("")}</div>`:"";
+  const quotes=c.quotes_given.length?`<div class="section"><h4>Quotes given</h4>${c.quotes_given.map(i=>`<span class="pill quote">${esc(i)}</span>`).join("")}</div>`:"";
+  $("dbody").innerHTML=`
+    ${c.summary?`<div class="section"><h4>Summary</h4><div class="brief-sum">${esc(c.summary)}</div></div>`:""}
+    ${pool?`<div class="section"><h4>Details</h4>${pool}</div>`:""}
+    ${nba}${ints}${objs}${quotes}
+    <div class="section"><h4>Conversation</h4><div class="tript" id="tript"><div class="loading">Loading transcript…</div></div></div>`;
+  $("scrim").classList.add("on");$("drawer").classList.add("on");
+  await loadTranscript(id);
+  $("dbody").scrollTop=0;
+}
+
+// Voice calls are logged as ONE row per call (role "call_transcript") holding
+// the whole call as raw "Agent: ...\nUser: ...\n" text — Retell posts a
+// growing snapshot during the call, so a session can also carry several
+// partial dumps of the same call. Chat is logged one row per turn already.
+// Split call_transcript rows into individual turns so both channels render
+// as normal chat bubbles.
+function splitCallTranscript(msg){
+  const raw = msg.split(/\n(?=Agent:|User:)/).map(s=>s.trim()).filter(Boolean);
+  const parts=[];
+  for(const p of raw){
+    const m=p.match(/^(Agent|User):\s*([\s\S]*)$/);
+    if(!m)continue;
+    const role=m[1]==="User"?"user":"assistant";
+    const text=m[2].trim();
+    if(!text)continue;
+    if(parts.length && parts[parts.length-1].role===role) parts[parts.length-1].text+=" "+text;
+    else parts.push({role,text});
+  }
+  return parts;
+}
+// Drop any call_transcript row that is a strict prefix/substring of a longer
+// row in the same session — keeps only the final, complete snapshot per call.
+function dedupeCallTranscripts(rows){
+  const sorted=rows.slice().sort((a,b)=>b.message.length-a.message.length);
+  const kept=[];
+  for(const r of sorted){ if(!kept.some(k=>k.message.includes(r.message))) kept.push(r); }
+  return kept;
+}
+
+async function loadTranscript(id, scrollToLatest){
+  const t=$("tript");
+  if(!t)return;
+  try{
+    const rows=await client.query(anyApi.dashboard.transcript,{session_id:id});
+    const chatRows=rows.filter(r=>r.role!=="call_transcript");
+    const callRows=dedupeCallTranscripts(rows.filter(r=>r.role==="call_transcript"));
+    const bubbles=[];
+    for(const r of chatRows) bubbles.push({role:r.role==="user"?"user":"assistant",text:r.message,created_at:r.created_at});
+    for(const r of callRows) for(const p of splitCallTranscript(r.message))
+      bubbles.push({role:p.role,text:p.text,created_at:r.created_at});
+    bubbles.sort((a,b)=>a.created_at-b.created_at);
+    t.innerHTML=bubbles.length?bubbles.map(b=>`<div class="tr ${b.role}">
+      ${esc(b.text)}<span class="tm">${timeOf(b.created_at)}</span></div>`).join(""):'<div class="empty">No messages recorded.</div>';
+    if(scrollToLatest)$("dbody").scrollTop=$("dbody").scrollHeight;
+  }catch(err){t.innerHTML='<div class="empty">Could not load transcript.</div>';}
+}
+
+function closeDrawer(){selected=null;$("scrim").classList.remove("on");$("drawer").classList.remove("on");
+  document.querySelectorAll(".crow").forEach(el=>el.classList.remove("sel"));}
+$("scrim").onclick=closeDrawer;
+document.addEventListener("keydown",(e)=>{if(e.key==="Escape")closeDrawer();});
+
+// drawer composer — message whichever customer is currently open
+async function fireComposer(){
+  const input=$("composerInput"), btn=$("composerSend");
+  const val=input.value;
+  if(!selected || !val.trim())return;
+  btn.disabled=true;input.disabled=true;
+  try{
+    await sendReply(selected, val);
+    input.value="";
+    await loadTranscript(selected, true);
+  }catch(err){ /* leave the text in place so the owner can retry */ }
+  finally{btn.disabled=false;input.disabled=false;input.focus();}
+}
+$("composerSend").onclick=fireComposer;
+$("composerInput").onkeydown=(e)=>{if(e.key==="Enter")fireComposer();};
+
+function render(d){
+  current=d;
+  renderTiles(d);renderFunnel(d.customers);renderCustomers(d.customers);
+  renderFeed(d.feed);renderEscalations(d.escalations);renderBookings(d.bookings);
+  if(selected){const still=d.customers.find(c=>c.visitor_id===selected);if(still)openCustomer(selected);}
+}
+
+// ---- live connection ----
+const client=new ConvexClient(CONVEX_URL);
+function setLive(on){$("livedot").classList.toggle("off",!on);
+  $("livetext").textContent=on?"Live":"Reconnecting…";}
+try{
+  client.onUpdate(anyApi.dashboard.data,{},(d)=>{setLive(true);render(d);},
+    (err)=>{setLive(false);console.error(err);});
+}catch(err){
+  setLive(false);
+  $("clist").innerHTML='<div class="empty">Could not connect to the live backend. Check your connection and refresh.</div>';
+  console.error(err);
+}
+// keep the relative timestamps fresh
+setInterval(()=>{if(current)renderCustomers(current.customers);},60000);
+</script>
+</body>
+</html>
