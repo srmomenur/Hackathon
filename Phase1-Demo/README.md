@@ -1,10 +1,22 @@
 # HeatPumps4Pools — AI Concierge, Phase 1 Client Demo
 
-**Goal:** a demo impressive enough to close the upsell. A premium landing page built with their *real* business data, carrying a Speedy-iRepair-style dual widget (chat + voice) in the corner, answered by one shared AI brain running on n8n — every answer grounded in their real content stored in **Convex**, fetched by live tool calls, never guessed.
+**Goal:** a demo impressive enough to close the upsell. A premium landing page built with their *real* business data, carrying a Speedy-iRepair-style dual widget (chat + voice) in the corner, answered by one shared AI brain—every answer grounded in verified content fetched by live tool calls, never guessed.
 
 **Parent plan:** [../01-AI-Concierge-Widget-Plan.md](../01-AI-Concierge-Widget-Plan.md)
 **Status:** ✅ BUILT & LIVE 2026-07-18 (approved & executed). Both channels tested end-to-end — chat runs GPT-4o (credential "OpenAI — HP4P Concierge"), voice runs Retell agent "Melissa". See `DEMO-SCRIPT.md` for IDs, URLs and the run-through.
-**Knowledge scraped:** 2026-07-18 → `knowledge-base/*.md` (source of truth for seeding Convex).
+**Knowledge scraped:** 2026-07-18 → `knowledge-base/*.md` (source of truth for seeding Supabase).
+
+> **Automation migration (in progress):** the n8n-specific endpoints now have a
+> code-based replacement in [`automation-server/`](automation-server/). It uses
+> TypeScript, OpenAI tool calling, Retell's API and Supabase PostgreSQL/Storage.
+> Deployment variables, endpoint mapping and a safe cutover checklist are in
+> [`N8N-TO-CODE-MIGRATION.md`](N8N-TO-CODE-MIGRATION.md). The old n8n workflows
+> remain the currently deployed service until that checklist is completed.
+>
+> **Current target architecture:** `demo widget → automation-server (TypeScript) →
+> OpenAI / Retell / Supabase PostgreSQL + Storage`. Historical n8n/Convex
+> references below describe the original build and are superseded by the
+> migration guide.
 
 ---
 

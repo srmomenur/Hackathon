@@ -493,16 +493,16 @@ footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 import { RetellWebClient } from "https://esm.sh/retell-client-js-sdk@2";
 
 /* ================= CONFIG ================= */
-const N8N = "https://n8n.srv1836598.hstgr.cloud/webhook";
-const CHAT_URL = N8N + "/hp4p-chat";
-const VOICE_TOKEN_URL = N8N + "/hp4p-voice-token";
+// Code-based automation API. Set this to the deployed automation-server URL.
+// It replaces the former n8n webhook endpoints.
+const API_BASE = "https://YOUR-AUTOMATION-SERVER.example.com";
+const CHAT_URL = API_BASE + "/api/chat";
+const VOICE_TOKEN_URL = API_BASE + "/api/voice/token";
 // Messages pushed into this session from the voice channel (e.g. a product
 // link resolved during a web call). Polled while the widget is open.
-const POLL_URL = "https://wandering-coyote-358.convex.site/pollMessages";
-// Customer photo storage — keeps the image in the thread after a refresh and
-// gives the team something to look at on an escalation.
-const UPLOAD_URL = "https://wandering-coyote-358.convex.site/uploadUrl";
-const FILE_URL = "https://wandering-coyote-358.convex.site/fileUrl";
+const POLL_URL = API_BASE + "/api/messages/poll";
+// Customer photos are uploaded through the server to Supabase Storage.
+const PHOTO_URL = API_BASE + "/api/photos";
 /* ========================================== */
 
 const $ = (id) => document.getElementById(id);
@@ -670,28 +670,17 @@ function hideTyping() {
 let pendingImage = null;     // base64 — used for the instant preview and vision
 let pendingImageUrl = null;  // stored copy — survives refresh, visible to the team
 
-// Upload the resized photo to Convex storage so it persists. Fire-and-forget:
+// Upload the resized photo to Supabase Storage so it persists. Fire-and-forget:
 // if it fails the customer still gets a normal reply, they just lose the stored
 // copy — vision runs off the base64 either way.
 async function storeImage(dataUrl) {
   try {
-    const blob = await (await fetch(dataUrl)).blob();
-    const r1 = await fetch(UPLOAD_URL, {
+    const res = await fetch(PHOTO_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ session_id: sessionId }),
+      body: JSON.stringify({ session_id: sessionId, image: dataUrl }),
     });
-    const { uploadUrl } = await r1.json();
-    if (!uploadUrl) return null;
-    const r2 = await fetch(uploadUrl, { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: blob });
-    const { storageId } = await r2.json();
-    if (!storageId) return null;
-    const r3 = await fetch(FILE_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ storage_id: storageId }),
-    });
-    return (await r3.json()).url || null;
+    return (await res.json()).url || null;
   } catch (e) { return null; }
 }
 
