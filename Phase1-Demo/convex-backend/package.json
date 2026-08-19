@@ -1,9 +1,0 @@
-{
-  "name": "hp4p-concierge-backend",
-  "private": true,
-  "version": "0.1.0",
-  "description": "HeatPumps4Pools AI Concierge — Convex backend (knowledge base, products, leads, bookings, conversation logs)",
-  "dependencies": {
-    "convex": "^1.0.0"
-  }
-}

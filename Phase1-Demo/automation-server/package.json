@@ -7,8 +7,8 @@
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
     "typecheck": "tsc --noEmit",
-    "sync:catalog": "tsx src/catalog-sync.ts",
-    "seed:kb": "tsx src/seed-kb.ts"
+    "seed:kb": "tsx src/seed-kb.ts",
+    "seed:products": "tsx src/seed-products.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

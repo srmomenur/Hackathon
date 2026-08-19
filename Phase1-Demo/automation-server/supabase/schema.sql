@@ -27,38 +27,15 @@ create table if not exists bookings (
   preferred_time text not null, notes text, channel text not null, status text not null,
   created_at timestamptz not null default now()
 );
-create table if not exists profiles (
-  visitor_id text primary key, name text, phone text, email text, stage text,
-  sentiment text, brief text, last_channel text, updated_at timestamptz not null default now()
-);
 create table if not exists conversations (
   id bigint generated always as identity primary key, session_id text not null,
   channel text not null, role text not null, message text not null,
   created_at timestamptz not null default now()
 );
 create index if not exists conversations_session_idx on conversations(session_id, created_at);
-create table if not exists pending_messages (
-  id bigint generated always as identity primary key, session_id text not null,
-  message text not null, source text not null default 'voice', delivered boolean not null default false,
-  created_at timestamptz not null default now()
-);
-create index if not exists pending_messages_poll_idx on pending_messages(session_id, delivered, created_at);
-create table if not exists escalations (
-  id uuid primary key default gen_random_uuid(), visitor_id text not null, channel text not null,
-  question text not null, reason text not null, customer_name text, customer_phone text,
-  status text not null default 'open', created_at timestamptz not null default now()
-);
-
--- The dashboard should authenticate users and have explicit RLS policies. The
--- service role used by automation-server bypasses RLS and must stay secret.
+-- The service role used by automation-server bypasses RLS and must stay secret.
 alter table kb_chunks enable row level security;
 alter table products enable row level security;
 alter table leads enable row level security;
 alter table bookings enable row level security;
-alter table profiles enable row level security;
 alter table conversations enable row level security;
-alter table pending_messages enable row level security;
-alter table escalations enable row level security;
-
-insert into storage.buckets (id, name, public) values ('customer-photos', 'customer-photos', true)
-on conflict (id) do nothing;
